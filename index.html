@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>vän: Piste</title>
+<meta name="claude:search" content="Piste on selaimessa pelattava, lähes sanaton visuaalinen peli ja jatko-osa vän-novellille. Kaksi ystävää huomaa, että molemmilla on kämmenessä sama musta mustepiste; pelaaja yhdistää pisteet ja matkustaa musteen, hermoverkon, ajan ja mustien aukkojen läpi. Vaalea paperinen alku, reaaliaikaista avaruusgrafiikkaa, piirretyt hahmot ja generatiivinen ääni.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700&family=Zen+Kaku+Gothic+New:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--paperi:#f4efe6;--muste:#07070f;--h:#8fd0f5;--a:#ffcf8a;
+  --reuna:-1.5px -1.5px 0 #000,1.5px -1.5px 0 #000,-1.5px 1.5px 0 #000,1.5px 1.5px 0 #000,0 1.6px 0 #000,0 -1.6px 0 #000,1.6px 0 0 #000,-1.6px 0 0 #000,0 3px 14px rgba(0,0,0,.65);
+  --reuna2:-2.5px -2.5px 0 #000,2.5px -2.5px 0 #000,-2.5px 2.5px 0 #000,2.5px 2.5px 0 #000,0 2.8px 0 #000,0 -2.8px 0 #000,2.8px 0 0 #000,-2.8px 0 0 #000,0 4px 22px rgba(0,0,0,.6)}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{background:var(--muste);color:#fff;font:16px/1.55 "Zen Kaku Gothic New",system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+#gl,.kerros{position:fixed;inset:0;width:100%;height:100%}
+#gl{touch-action:none;cursor:crosshair}
+.kerros{pointer-events:none;overflow:hidden}
+#huone{background:#141a2c}
+#huone .bg{position:absolute;inset:-3%;background:url(kuvat/huone.webp) center/cover;animation:hengita 24s ease-in-out infinite alternate}
+#huone::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 55%,rgba(5,6,18,.78))}
+@keyframes hengita{to{transform:scale(1.05)}}
+.hahmo{position:absolute;bottom:-14vh;height:min(100vh,118vw);aspect-ratio:2/3;transition:filter .7s,transform .9s,opacity .9s}
+.hahmo img{position:absolute;inset:0;width:100%;height:100%;transition:opacity .5s}
+.hahmo.oskar{left:max(-8vw,calc(50vw - 74vh))}
+.hahmo.oskar img{transform:scaleX(-1)}
+.hahmo.aoi{right:max(-8vw,calc(50vw - 74vh))}
+.hahmo.elias{left:50%;margin-left:-26vh;height:78vh;bottom:-4vh}
+.hahmo.yasmin{left:50%;margin-left:-11vh;height:74vh;bottom:-4vh}
+.pari .hahmo.elias{margin-left:-41vh}
+.pari .hahmo.oskar{transform:translateX(max(-13vh,-9vw))}
+.pari .hahmo.aoi{transform:translateX(min(13vh,9vw))}
+@media(orientation:portrait){.pari .hahmo.elias,.pari .hahmo.yasmin{height:100vw;bottom:24vw}.pari .hahmo.elias{margin-left:-54vw}.pari .hahmo.yasmin{margin-left:-13vw}}
+#kaytava{background:#0a0e1c;isolation:isolate}
+#kaytava .bg{position:absolute;inset:-3%;background:url(kuvat/porras.webp) center/cover;filter:brightness(.34) saturate(.8)}
+#kaytava .hahmo{height:min(100vh,118vw);bottom:-14vh;margin:0;filter:brightness(.42) saturate(.8)}
+#kaytava .hahmo.elias{left:max(-10vw,calc(50vw - 64vh))}
+#kaytava .hahmo.yasmin{left:auto;right:max(-10vw,calc(50vw - 64vh))}
+#kaytava .valo{position:absolute;inset:0;opacity:0;mix-blend-mode:color-dodge}
+#kaytava .sini{background:radial-gradient(ellipse 75% 95% at 50% 108%,#5fb4ee,#1d4f86 45%,#000 100%)}
+#kaytava .kulta{background:radial-gradient(ellipse 75% 95% at 50% 108%,#ffc070,#8a4d16 45%,#000 100%)}
+.hahmo.poissa{opacity:0;transform:translateY(16px)}
+.hahmo.himmea{filter:brightness(.6) saturate(.75)}
+#silmat{background:#05060f;display:flex;flex-direction:column;justify-content:center;gap:1.4vh}
+#silmat div{height:min(38vh,36vw);overflow:hidden;position:relative}
+#silmat img{position:absolute;width:112%;height:100%;object-fit:cover;left:-6%;animation:lahesty 7s ease-out both}
+#silmat div+div img{animation-name:lahesty2}
+@keyframes lahesty{from{transform:translateX(-4%) scale(1)}to{transform:translateX(3%) scale(1.13)}}
+@keyframes lahesty2{from{transform:translateX(4%) scale(1)}to{transform:translateX(-3%) scale(1.13)}}
+#rivi{position:fixed;z-index:4;left:0;right:0;bottom:max(7vh,calc(env(safe-area-inset-bottom) + 34px));padding:0 7vw;text-align:center;pointer-events:none;opacity:0;transition:opacity .6s}
+#rivi.on{opacity:1}
+#rivi b{display:block;font:500 clamp(22px,3.3vw,36px)/1.4 "Shippori Mincho",serif;text-shadow:var(--reuna)}
+#rivi small{display:block;font:500 clamp(14px,1.6vw,18px)/1.6 "Shippori Mincho",serif;margin-top:4px;text-shadow:var(--reuna)}
+#rivi.oskar small{color:var(--h)}
+#rivi.aoi small{color:var(--a)}
+#rivi b span{display:inline-block;white-space:pre}
+#rivi.muru b span{animation:murene 2.5s var(--w) cubic-bezier(.5,0,.8,.4) forwards}
+#rivi.muru small{animation:pois .9s 1.1s forwards}
+@keyframes pois{to{opacity:0}}
+@keyframes murene{25%{transform:scale(.7);opacity:1}45%{transform:translate(calc(var(--x)*.2),-1vh) scale(.12);opacity:1}100%{transform:translate(var(--x),var(--y)) scale(.05);opacity:0}}
+#loc{position:fixed;z-index:4;top:max(14px,env(safe-area-inset-top));left:16px;font-size:14px;background:rgba(0,0,0,.45);padding:4px 12px;border-radius:20px;opacity:0;transition:opacity .8s;pointer-events:none}
+#loc.on{opacity:1}
+#merkki{position:fixed;z-index:4;left:22px;bottom:max(20px,env(safe-area-inset-bottom));display:flex;align-items:flex-end;gap:10px;opacity:0;transition:opacity 1.6s;pointer-events:none;text-shadow:var(--reuna)}
+#merkki.on{opacity:.95}
+#merkki b{font:500 40px/1 "Shippori Mincho",serif}
+#merkki span{font:500 16px "Shippori Mincho",serif}
+.vuosi{position:fixed;z-index:4;text-align:center;font:500 clamp(18px,2.4vw,26px)/1.25 "Shippori Mincho",serif;text-shadow:var(--reuna);opacity:0;transition:opacity 1.4s;pointer-events:none;transform:translateX(-50%)}
+.vuosi.on{opacity:1}
+.vuosi b{display:block;font-size:1.7em;font-variant-numeric:tabular-nums}
+#vH{left:12%;top:9vh}
+#vA{left:88%;top:9vh}
+@media(orientation:portrait){#vH{left:20%;top:9vh}#vA{left:20%;top:56vh}}
+#vihje{position:fixed;z-index:4;left:50%;bottom:max(9vh,calc(env(safe-area-inset-bottom) + 60px));transform:translateX(-50%);font-size:17px;opacity:0;transition:opacity 1.2s;pointer-events:none;text-shadow:var(--reuna);text-align:center;width:min(90vw,30em)}
+#vihje.on{opacity:1}
+#ohj{position:fixed;right:max(12px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top));display:flex;gap:8px;z-index:6;opacity:.35;transition:opacity .4s}
+#ohj:hover,#ohj:focus-within,body.liikkuu #ohj{opacity:1}
+#ohj button,.nappi{font:500 15px "Zen Kaku Gothic New",sans-serif;color:#fff;background:rgba(10,12,28,.5);border:1px solid rgba(255,255,255,.35);border-radius:22px;padding:8px 16px;min-height:44px;cursor:pointer}
+#ohj button:hover,.nappi:hover{background:rgba(255,255,255,.2)}
+button:focus-visible{outline:3px solid #e2653f;outline-offset:3px}
+@media(max-width:600px){#loc{top:66px}}
+/* Alku: i:n piste on aloituspainike */
+#alku{position:fixed;inset:0;background:var(--paperi);color:var(--muste);z-index:8;overflow:hidden;display:grid;place-items:center;transition:opacity .9s}
+#alku main{text-align:center;padding:20px}
+#alku .osa{font:500 clamp(18px,2.4vw,26px) "Shippori Mincho",serif;margin:0 0 clamp(50px,9vh,110px)}
+#alku h1{font:700 clamp(92px,min(25vw,42vh),330px)/.8 "Shippori Mincho",serif;margin:0;letter-spacing:-.02em}
+#alku h1 .i{position:relative;display:inline-block}
+#aloita{position:absolute;left:50%;top:-.02em;width:.21em;height:.21em;min-width:44px;min-height:44px;transform:translate(-50%,-50%);border-radius:50%;border:0;background:var(--muste);cursor:pointer;padding:0;transition:transform 1.5s cubic-bezier(.7,0,.8,.3);animation:syke 3.2s ease-in-out infinite;z-index:3}
+@keyframes syke{50%{box-shadow:0 0 0 14px rgba(7,7,15,.10),0 0 0 32px rgba(7,7,15,.05)}}
+#alku.imee #aloita{transform:translate(-50%,-50%) scale(90);animation:none}
+#alku .ohje{margin:clamp(40px,7vh,84px) 0 0;font-size:17px}
+#alku .rivi2{display:flex;flex-wrap:wrap;gap:10px 18px;justify-content:center;margin-top:14px}
+#alku .nappi{color:var(--muste);background:transparent;border-color:rgba(7,7,15,.45)}
+#alku .nappi:hover{background:rgba(7,7,15,.08)}
+#alku label{display:inline-flex;align-items:center;gap:8px;min-height:44px;cursor:pointer}
+#alku input{width:20px;height:20px;accent-color:var(--muste)}
+#alku .huom{font-size:14px;max-width:36em;margin:12px auto 0;opacity:.75}
+#loppu{position:fixed;inset:0;z-index:7;background:#04040b;display:grid;place-items:center;text-align:center;padding:28px;opacity:0;transition:opacity 1.6s;overflow:auto}
+#loppu.on{opacity:1}
+#loppu blockquote{margin:0 auto 38px;max-width:21em;font:500 clamp(26px,4.4vw,48px)/1.45 "Shippori Mincho",serif}
+#loppu small{display:block;font-size:14px;color:#a9a6ba;max-width:40em;margin:30px auto 0}
+#loppu a{color:#fff}
+#krediitit{position:fixed;inset:0;z-index:8;background:#000;overflow:hidden;opacity:0;transition:opacity 1.6s}
+#krediitit.on{opacity:1}
+#krediitit .kehys{position:absolute;left:50%;top:50%;width:max(100vw,calc(100vh*1600/892));aspect-ratio:1600/892;transform:translate(-50%,-50%)}
+#krediitit .zoom{position:absolute;inset:0;will-change:transform}
+#krediitit .poyta,#krediitit .poyta img{position:absolute;inset:0;width:100%;height:100%;display:block;transition:filter 4s}
+#krediitit .zoom.lahi .poyta img{filter:blur(2px) brightness(.8)}
+#krediitit .naytto{position:absolute;overflow:hidden;background:#05060c}
+#krediitit .naytto::after{content:"";position:absolute;inset:0;background:linear-gradient(125deg,rgba(255,255,255,.10),rgba(255,255,255,0) 40%);pointer-events:none}
+#krediitit .rulla,#krediitit .ruutu{position:absolute;inset:0}
+#krediitit .ruutu{transform:translateX(100%);transition:transform .55s cubic-bezier(.3,.7,.2,1)}
+#krediitit .ruutu.on{transform:none}
+#krediitit .ruutu.pois{transform:translateX(-100%)}
+#krediitit .ruutu img{width:100%;height:100%;object-fit:cover;display:block}
+#krediitit .hud{position:absolute;left:5%;top:9%;font:600 7px/1 ui-monospace,monospace;color:#fff;opacity:.8;text-shadow:0 0 2px #000;letter-spacing:.04em}
+#krediitit .suuri{opacity:0;transition:opacity var(--h,3s) ease-in}
+#krediitit .suuri.on{opacity:1}
+#krediitit .kuva12,#krediitit .kuva12 img{position:absolute;inset:0;width:100%;height:100%;display:block}
+#krediitit .kuva12 img{transition:opacity 9s ease}
+#krediitit .suuri.tummuu img{opacity:0}
+#krediitit .tahti{position:absolute;width:1.1vmin;height:1.1vmin;margin:-.55vmin;border-radius:50%;background:#fff;box-shadow:0 0 2vmin 1vmin rgba(220,235,255,.85),0 0 6vmin 2vmin rgba(160,190,255,.35);opacity:0;transition:opacity 4s}
+#krediitit .suuri.tummuu .tahti{opacity:1}
+#krediitit .suuri.sammuu .tahti{opacity:0;transition:opacity 3.5s}
+#krediitit .teksti{position:absolute;left:5vw;bottom:max(6vh,calc(env(safe-area-inset-bottom) + 24px));margin:0;max-width:70vw;font:500 clamp(15px,1.9vw,22px)/1.4 "Shippori Mincho",serif;text-shadow:var(--reuna);opacity:0;transition:opacity 1.6s}
+#krediitit .teksti.on{opacity:.95}
+#krediitit .ohita{position:absolute;right:max(12px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top));opacity:.5}
+#krediitit .ohita:hover{opacity:1}
+#nielu{position:fixed;width:12px;height:12px;border-radius:50%;background:#04040b;z-index:5;transform:scale(0);transition:transform 3s cubic-bezier(.7,0,.9,.4);pointer-events:none}
+#virhe{position:fixed;inset:auto 0 0 0;background:#fff;color:#900;padding:12px;z-index:70;white-space:pre-wrap;font:14px monospace}
+/* Alkukuvat (ykkösosasta) */
+#intro{position:fixed;inset:0;z-index:60;background:#0b1024;overflow:hidden;cursor:pointer;font-family:"Shippori Mincho",serif}
+#intro[hidden]{display:none}
+body.alkukuvat>:not(#intro):not(#virhe),body.alkukuvat #alku *{visibility:hidden;animation:none}
+#intro canvas{position:absolute;inset:0;width:100%;height:100%}
+#intro .lay{position:absolute;inset:0;pointer-events:none}
+#intro .nm{position:absolute;color:#fff;opacity:0;white-space:nowrap;text-shadow:0 4px 30px rgba(10,10,40,.6);}
+#intro .nm b{display:block;font:700 clamp(46px,9vw,112px)/1 "Shippori Mincho",serif;letter-spacing:.02em}
+#intro .nm span{display:block;font:500 clamp(18px,2.6vw,30px)/1.4 "Shippori Mincho",serif;letter-spacing:.3em;color:#ffe6b8}
+#intro .slash{position:absolute;left:-20%;right:-20%;height:30vh;top:35vh;background:linear-gradient(90deg,transparent,rgba(255,224,170,.55),transparent);transform:rotate(-12deg) scaleX(0);opacity:0}
+#intro .logo{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:12px;opacity:0}
+#intro .logo b{font:700 clamp(56px,17vw,220px)/1 "Shippori Mincho",serif;color:#fff;letter-spacing:.12em;text-shadow:0 0 40px rgba(255,220,160,.7),0 6px 40px rgba(20,20,60,.6)}
+#intro .logo b{white-space:pre}
+#intro .logo b i{font-style:normal;display:inline-block;opacity:0}
+#intro .gate{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:18px;color:#fff;text-align:center;padding:24px}
+#intro .gate[hidden]{display:none}
+#intro .gate b{font:700 clamp(64px,16vw,140px)/1 "Shippori Mincho",serif;letter-spacing:.1em}
+#intro .gate span{font:500 18px "Zen Kaku Gothic New",sans-serif;opacity:.8;animation:hengitys 2.4s ease-in-out infinite}
+@keyframes hengitys{50%{opacity:.35}}
+#introSkip{position:absolute;right:max(14px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));z-index:3;font:500 14px "Zen Kaku Gothic New",sans-serif;color:#fff;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.35);border-radius:20px;padding:8px 16px;min-height:40px;cursor:pointer}
+#intro .nm span,#intro .gate span{text-shadow:var(--reuna)}
+#intro .nm b,#intro .gate b{text-shadow:var(--reuna2)}
+#intro .logo b{text-shadow:var(--reuna2),0 0 40px rgba(255,220,160,.7)}
+@media(prefers-reduced-motion:reduce){#huone .bg,#silmat img,#aloita{animation:none}}
+</style>
+</head>
+<body>
+<canvas id="gl" aria-label="Kosminen matka"></canvas>
+<div id="huone" class="kerros" hidden><div class="bg"></div>
+  <div class="hahmo elias poissa"></div><div class="hahmo yasmin poissa"></div><div class="hahmo oskar"></div><div class="hahmo aoi"></div></div>
+<div id="kaytava" class="kerros" hidden><div class="bg"></div><div class="hahmo elias"></div><div class="hahmo yasmin"></div><div class="valo sini"></div><div class="valo kulta"></div></div>
+<div id="silmat" class="kerros" hidden><div><img src="kuvat/silmat_h.webp" alt="Hentryn katse"></div><div><img src="kuvat/silmat_a.webp" alt="Heikki-sanin katse"></div></div>
+<div id="vH" class="vuosi">Pohjanmaa<b>1996</b></div><div id="vA" class="vuosi">Kanazawa<b>2007</b></div>
+<div id="merkki"><b></b><span></span></div>
+<div id="vihje"></div>
+<div id="loc">Heikki-sanin huone, maaliskuun yö</div>
+<div id="rivi" aria-live="polite"><b></b><small lang="ja"></small></div>
+<div id="nielu"></div>
+<div id="ohj" hidden><button id="bAani" aria-pressed="true">Ääni päällä</button><button id="bOhita">Ohita</button><button id="bAlku">Alkuun</button></div>
+<div id="intro" hidden aria-label="Alkukuvat">
+  <canvas id="introC"></canvas><div class="lay" id="introL"></div>
+  <div class="gate" id="introGate"><b style="font-size:clamp(40px,8vw,72px);letter-spacing:0">▶</b><span>Napauta aloittaaksesi · äänet päälle</span></div>
+  <button id="introSkip">Ohita ›</button>
+</div>
+<section id="alku"><main>
+  <p class="osa">vän, toinen osa</p>
+  <h1 aria-label="Piste">p<span class="i">ı<button id="aloita" aria-label="Aloita painamalla pistettä"></button></span>ste</h1>
+  <p class="ohje">Paina pistettä.</p>
+  <div class="rivi2"><button class="nappi" id="jatka" hidden>Jatka siitä, mihin jäit</button><button class="nappi" id="bIntro">Katso alkukuvat</button><label><input type="checkbox" id="rauha"> Rauhallisempi liike</label></div>
+  <p class="huom">Pelissä on voimakasta liikettä ja nopeita kuvaleikkauksia ja kirkkaita välähdyksiä. Kesto noin yhdeksän minuuttia.</p>
+</main></section>
+<section id="loppu" hidden><div>
+  <blockquote>Joskus ”ei mitään” tarkoittaa, että se on liian iso sanottavaksi.</blockquote>
+  <button class="nappi" id="uudelleen">Palaa pisteeseen</button>
+  <small>Ensimmäinen osa: <a href="https://hhuuskon.github.io/van-peli/">vän</a>. Hahmokuvat ja musiikki ykkösosasta, tehty tekoälyllä (Qwen-Image, Qwen-Image-Edit, SDXL, ACE-Step 1.5). Kellon ääni: Stable Audio Open 1.0, Powered by Stability AI. Kosminen matka piirretään ja soitetaan reaaliajassa.</small>
+</div></section>
+<script src="alkukuvat.js"></script>
+<script src="kuvadata.js"></script>
+<script src="varjostimet.js"></script>
+<script src="aani.js"></script>
+<script src="lopputekstit.js"></script>
+<script src="peli.js"></script>
+</body>
+</html>
